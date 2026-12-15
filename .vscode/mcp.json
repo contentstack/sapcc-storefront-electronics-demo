@@ -2,8 +2,10 @@
   // For more information, visit: https://angular.dev/ai/mcp
   "servers": {
     "angular-cli": {
+      // The project's own Angular CLI, pinned by package-lock.json (run `npm install` first).
+      // --no stops npx from downloading a package that isn't installed.
       "command": "npx",
-      "args": ["-y", "@angular/cli", "mcp"]
+      "args": ["--no", "--", "ng", "mcp"]
     }
   }
 }

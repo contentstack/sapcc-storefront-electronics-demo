@@ -52,8 +52,7 @@ From the project root, export the settings in your own shell:
 
 ```bash
 export CS_API_KEY=<YOUR_STACK_API_KEY>
-export OCC_BASE_URL=https://<SAP_HOST>/occ/v2   # the server in proxy.conf.json
-export OCC_INSECURE_TLS=1                      # only for a self-signed dev server you trust
+export OCC_BASE_URL=https://<SAP_HOST>/occ/v2   # the SAP server the storefront uses (see Step 3)
 
 # SAP product picker on the carousels (SAP Commerce Cloud app)
 export SAP_APP_API_BASE_URL=<SAP_API_HOST>     # host only, publicly trusted certificate
@@ -83,6 +82,7 @@ updates entries in place.
    #   CS_DELIVERY_TOKEN=<YOUR_DELIVERY_TOKEN>
    #   CS_ENVIRONMENT=development
    #   CS_REGION=US            # match your stack's region
+   #   OCC_BASE_URL=https://<SAP_HOST>   # optional: your SAP Commerce server
    npm start
    ```
 
@@ -94,13 +94,19 @@ updates entries in place.
 `Cannot find module '.../environments/contentstack.environment'`. See `.env.example` for all
 supported variables.
 
+**SAP Commerce server:** `OCC_BASE_URL` sets it (https only, with a publicly trusted certificate);
+without it the demo uses its own SAP Commerce Cloud demo server. `npm start` proxies `/occ` and `/medias` to it
+(`proxy.conf.js`) and `npm run build` calls it directly. Certificates are always verified.
+
 **Live Preview:** enable it in the stack (**Settings › Visual Experience**), set
 `CS_LIVE_PREVIEW=true` and `CS_PREVIEW_TOKEN` in `.env`, and restart `npm start`. See the
-[full guide][demo-guide] for the steps.
+[full guide][demo-guide] for the steps. `npm run build` leaves the preview token out of the bundle
+unless `CS_LIVE_PREVIEW_ALLOW_IN_PRODUCTION=true`: set that only on a separate preview deployment
+that Visual Builder opens, never on the shopper site.
 
 On a hosting platform, set the same variables (`CS_API_KEY`, `CS_DELIVERY_TOKEN`, `CS_ENVIRONMENT`,
-`CS_REGION`, `CS_LIVE_PREVIEW`) as real environment variables instead of a `.env` file — the
-generator script reads `process.env` either way.
+`CS_REGION`, `OCC_BASE_URL`, `CS_LIVE_PREVIEW`) as real environment variables instead of a `.env`
+file — the generator script reads `process.env` either way.
 
 Something not rendering? See [Troubleshooting][demo-troubleshooting] in the full guide.
 
@@ -111,6 +117,33 @@ npm run build
 ```
 
 Build artifacts are written to `dist/`.
+
+## Security headers
+
+Set these response headers on the host. Replace `<SAP_HOST>` with the host in `OCC_BASE_URL`.
+
+**Shopper site:**
+
+```text
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.contentstack.io https://*.contentstack.com https://<SAP_HOST>; font-src 'self' data:; connect-src 'self' https://*.contentstack.io https://*.contentstack.com https://<SAP_HOST>; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+```
+
+**Preview deployment** (the one Visual Builder opens): the same policy, but with
+`frame-ancestors 'self' https://*.contentstack.com` and no `X-Frame-Options`, so Contentstack can
+frame it and nothing else can.
+
+- The `sha256-…` hash allows only the `onload="this.media='all'"` handler Angular adds to load the
+  stylesheet; no other inline script runs.
+- `style-src 'unsafe-inline'` is needed for the styles Angular injects at runtime.
+- `*.contentstack.io` and `*.contentstack.com` cover the Delivery, image and Live Preview hosts in
+  every region.
+
+On Contentstack Launch, add the headers with an Edge Function: `functions/[proxy].edge.js` at the
+project root, which fetches the request and sets the headers on the response. See
+[Launch Edge Functions](https://www.contentstack.com/docs/developers/launch/edge-functions).
 
 ## Notes on credentials
 
