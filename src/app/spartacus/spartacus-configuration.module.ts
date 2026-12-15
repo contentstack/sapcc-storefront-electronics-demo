@@ -13,6 +13,7 @@ import {
   layoutConfigFactory,
   mediaConfig,
 } from '@spartacus/storefront';
+import { sapCommerce } from '../../environments/contentstack.environment';
 
 @NgModule({
   declarations: [],
@@ -25,11 +26,9 @@ import {
       backend: {
         occ: {
           // Dev: same-origin, so `ng serve` proxies /occ and /medias to the
-          // backend (proxy.conf.json) and its self-signed cert never reaches
-          // the browser or the Visual Builder iframe.
-          baseUrl: isDevMode()
-            ? window.location.origin
-            : 'https://40.76.109.9:9002',
+          // SAP Commerce server (proxy.conf.js). Production: the server set by
+          // OCC_BASE_URL at build time (scripts/occ-base-url.js).
+          baseUrl: isDevMode() ? window.location.origin : sapCommerce.occBaseUrl,
         },
       },
     }),
