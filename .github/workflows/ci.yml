@@ -1,0 +1,58 @@
+name: CI
+
+# Build and unit-test gate for every PR. Complements the security workflows
+# (Snyk SCA, policy scan).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same ref.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      # @spartacus/* 2211.x is published only on SAP's RBSC registry, so CI
+      # writes its own .npmrc. Required repository secret: RBSC_NPM_AUTH, the
+      # registry's `_auth` value (base64 of "<user>:<password>"). Pull requests
+      # from forks don't get secrets, so this step fails for them.
+      - name: Configure SAP RBSC registry
+        env:
+          RBSC_NPM_AUTH: ${{ secrets.RBSC_NPM_AUTH }}
+        run: |
+          if [ -z "$RBSC_NPM_AUTH" ]; then
+            echo "::error::The RBSC_NPM_AUTH secret is not set. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          {
+            echo "@spartacus:registry=https://73554900100900004337.npmsrv.cdn.repositories.cloud.sap/"
+            echo "//73554900100900004337.npmsrv.cdn.repositories.cloud.sap/:_auth=${RBSC_NPM_AUTH}"
+            echo "legacy-peer-deps=true"
+          } > .npmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The build only needs syntactically valid Contentstack settings; it
+      # makes no API calls.
+      - name: Build
+        env:
+          CS_API_KEY: ci-placeholder-api-key
+          CS_DELIVERY_TOKEN: ci-placeholder-delivery-token
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test -- --watch=false

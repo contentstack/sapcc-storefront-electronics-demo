@@ -152,6 +152,5 @@ tokens** — safe to ship in the client bundle (they can only read already-publi
 write or delete). They are kept out of git history for portability/rotation hygiene, not because
 they're a runtime secret.
 
-<!-- TODO(docs URL): replace both placeholder links below with the published guide's URL. -->
-[demo-guide]: https://www.contentstack.com/docs/TODO-sap-composable-storefront-demos-guide
-[demo-troubleshooting]: https://www.contentstack.com/docs/TODO-sap-composable-storefront-demos-guide#troubleshooting
+[demo-guide]: https://www.contentstack.com/docs/marketplace/sap-composable-storefront-demos-setup
+[demo-troubleshooting]: https://www.contentstack.com/docs/marketplace/sap-composable-storefront-demos-setup#troubleshooting
