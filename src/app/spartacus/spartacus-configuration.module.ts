@@ -46,7 +46,7 @@ import { sapCommerce } from '../../environments/contentstack.environment';
     }),
     provideConfig(<FeaturesConfig>{
       features: {
-        level: '6.7',
+        level: '221121.15',
       },
     }),
   ],
