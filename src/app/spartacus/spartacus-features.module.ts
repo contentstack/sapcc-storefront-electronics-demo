@@ -65,7 +65,6 @@ import { PersonalizationFeatureModule } from './features/tracking/personalizatio
 import { StoreFinderFeatureModule } from './features/storefinder/store-finder-feature.module';
 import { AsmFeatureModule } from './features/asm/asm-feature.module';
 import { AsmCustomer360FeatureModule } from './features/asm/asm-customer360-feature.module';
-import { SmartEditFeatureModule } from './features/smartedit/smart-edit-feature.module';
 import { ProductVariantsFeatureModule } from './features/product/product-variants-feature.module';
 import { ProductImageZoomFeatureModule } from './features/product/product-image-zoom-feature.module';
 import { ContentstackFeatureModule } from './features/contentstack/contentstack-feature.module';
@@ -134,7 +133,6 @@ import { ContentstackFeatureModule } from './features/contentstack/contentstack-
     StoreFinderFeatureModule,
     AsmFeatureModule,
     AsmCustomer360FeatureModule,
-    SmartEditFeatureModule,
     ProductVariantsFeatureModule,
     ProductImageZoomFeatureModule,
     ContentstackFeatureModule,

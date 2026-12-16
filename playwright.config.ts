@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
  * These specs exercise the real Contentstack connector wiring end-to-end (network calls,
  * rendered content, live-preview tags) — not just the Angular app in isolation. They need:
  *   - `.env` populated (same credentials `npm start` uses)
- *   - network access to the OCC backend (self-signed cert — see `ignoreHTTPSErrors` below)
+ *   - network access to the SAP Commerce server (OCC_BASE_URL, certificate verified)
  *     and to `cdn.contentstack.io`
  * See e2e/README.md for what each spec checks and known gaps.
  */
@@ -18,10 +18,6 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4200',
     trace: 'retain-on-failure',
-    // The OCC backend (40.76.109.9:9002) presents a self-signed cert in every non-prod
-    // environment we've seen; without this every OCC call fails client-side before it
-    // even reaches the network tab (see mystore-storefront-angular21 notes on the same gotcha).
-    ignoreHTTPSErrors: true,
   },
   projects: [
     {

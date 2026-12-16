@@ -6,7 +6,7 @@
     "generate-env": "node scripts/generate-contentstack-env.js",
     "prestart": "npm run generate-env",
     "start": "ng serve",
-    "prebuild": "npm run generate-env",
+    "prebuild": "npm run generate-env -- --production",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
@@ -39,7 +39,6 @@
     "@spartacus/order": "~221121.15.1",
     "@spartacus/pdf-invoices": "~221121.15.1",
     "@spartacus/product": "~221121.15.1",
-    "@spartacus/smartedit": "~221121.15.1",
     "@spartacus/storefinder": "~221121.15.1",
     "@spartacus/storefront": "~221121.15.1",
     "@spartacus/styles": "~221121.15.1",
@@ -70,5 +69,8 @@
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"
+  },
+  "overrides": {
+    "undici@7": "7.30.4"
   }
 }
