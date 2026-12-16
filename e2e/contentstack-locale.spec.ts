@@ -27,29 +27,30 @@ test('switching language re-fetches Contentstack content for the new locale', as
     page.locator('label:has-text("Language:") select').selectOption('de'),
   ]);
   expect(deResponse.url()).toContain('locale=de-de');
-  await page.waitForLoadState('networkidle');
 
-  const deAssets = new Set<string>();
-  for (const res of responses) {
-    extractAssetUrls(await res.json(), deAssets);
-  }
-
-  const staleUrls = [...enAssets].filter((url) => !deAssets.has(url));
-  const freshUrls = [...deAssets].filter((url) => !enAssets.has(url));
-
-  // The page has ~10 banner slots, each re-fetched (and re-rendered) independently, so
-  // they settle at slightly different times after the locale switch — this polls the
-  // eventual state rather than a single point-in-time snapshot mid-transition.
+  // One switch triggers many Delivery API responses (page, global slots, links, banners) in
+  // no fixed order, and the first is often one without images. So each poll rebuilds both
+  // URL lists from every de-de response received so far: a list built once, here, could miss
+  // the German images, or call an image both locales share (the SAP logo) stale. Banner slots
+  // also settle at different times, hence polling the eventual state.
   await expect
     .poll(
-      () =>
-        page.locator('img').evaluateAll(
+      async () => {
+        const deAssets = new Set<string>();
+        for (const res of responses.filter((r) => r.url().includes('locale=de-de'))) {
+          extractAssetUrls(await res.json(), deAssets);
+        }
+        return page.locator('img').evaluateAll(
           (imgs, { fresh, stale }) => ({
             anyFresh: imgs.some((img) => fresh.includes((img as HTMLImageElement).src)),
             anyStale: imgs.some((img) => stale.includes((img as HTMLImageElement).src)),
           }),
-          { fresh: freshUrls, stale: staleUrls },
-        ),
+          {
+            fresh: [...deAssets].filter((url) => !enAssets.has(url)),
+            stale: [...enAssets].filter((url) => !deAssets.has(url)),
+          },
+        );
+      },
       { timeout: 30_000 },
     )
     .toEqual({ anyFresh: true, anyStale: false });
